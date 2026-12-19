@@ -1,0 +1,50 @@
+name: Build Chinese release
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily, 03:17 UTC. GitHub may delay scheduled jobs a little.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force a rebuild even when the upstream tag is unchanged'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: npi-zh-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout translation repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install Python dependencies
+        run: python -m pip install lxml
+
+      - name: Build and publish Chinese release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FORCE_BUILD: ${{ inputs.force }}
+          PYTHONUTF8: '1'
+        run: python scripts/build_release.py
