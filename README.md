@@ -65,3 +65,12 @@
 
 本项目不是 NVIDIA 或 Orbmu2k 的官方发布；原始版权归 Orbmu2k 及贡献者所有，
 遵循 [LICENSE](LICENSE)（MIT）。翻译改动同样以 MIT 许可提供。
+
+## 许可
+
+- 上游源码和设备配置说明按 **MIT License** 发布，版权为 `Copyright (c) 2016 Orbmu2k`；
+  本仓库保留完整的 [LICENSE](LICENSE) 文件。
+- MIT 允许使用、修改、再发布，条件是随副本附带版权声明和许可声明。因此每个
+  Release 的中文压缩包也包含完整 `LICENSE` 文件和 README。
+- NVIDIA、NVIDIA Profile Inspector 等名称仅用于说明这个非官方汉化所基于的项目，
+  不表示 NVIDIA 或原作者对本仓库的认可或背书。

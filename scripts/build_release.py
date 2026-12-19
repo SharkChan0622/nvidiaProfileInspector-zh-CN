@@ -224,6 +224,9 @@ def make_readme(upstream_tag, version):
         "提醒：修改设置前请用软件自带功能备份 .nip。该程序无数字签名，",
         "Windows SmartScreen 可能提示，请按需选择“更多信息 → 仍要运行”。",
         "",
+        "许可：MIT License。完整版权和许可声明见压缩包内 LICENSE 文件。",
+        "原始版权归 Orbmu2k 及贡献者所有；本包不是 NVIDIA 或原作者的官方发布。",
+        "",
         "本仓库是非官方汉化项目，与 NVIDIA、Orbmu2k 无隶属关系。",
         "",
     ])
@@ -325,6 +328,11 @@ def main():
                   "Reference.xml", "nvidiaProfileInspector.pdb"):
             if (out_dir / f).exists():
                 shutil.copy2(out_dir / f, dist / f)
+        # MIT requires the copyright + permission notice to travel with copies.
+        license_src = ROOT / "LICENSE"
+        if not license_src.exists():
+            raise SystemExit("LICENSE missing from translation repository")
+        shutil.copy2(license_src, dist / "LICENSE")
         (dist / "README_zh-CN.txt").write_text(make_readme(up_tag, target_s), encoding="utf-8-sig")
         package = dist / "nvidiaProfileInspector.zip"
         with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
