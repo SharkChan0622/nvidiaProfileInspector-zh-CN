@@ -350,7 +350,7 @@ def main():
         release = api("POST", f"/repos/{REPO}/releases", {
             "tag_name": f"v{target_s}",
             "target_commitish": "main",
-            "name": f"v{target_s} — 简体中文界面",
+            "name": f"简体中文 · 上游 {up_tag} · 中文构建 {target_s}",
             "body": body,
             "draft": False,
             "prerelease": False,
