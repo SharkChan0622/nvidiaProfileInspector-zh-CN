@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import io
+import base64
 import json
 import os
 import re
@@ -289,9 +290,11 @@ def main():
         apply_cs(root, tr_dir)
         apply_settings(root, tr_dir)
 
-        # Point the in-app updater at this repository (starts from the first published zh build).
+        # Point the in-app updater at a raw manifest in this repository.  The GitHub
+        # REST API has a 60/hour unauthenticated limit shared by the whole egress IP;
+        # a raw file does not use that quota and therefore avoids "Unavailable".
         old_url = "https://api.github.com/repos/Orbmu2k/nvidiaProfileInspector/releases"
-        new_url = f"https://api.github.com/repos/{REPO}/releases"
+        new_url = f"https://raw.githubusercontent.com/{REPO}/main/latest.json"
         nurl = 0
         for p in root.rglob("*.cs"):
             s = read_text(p)
@@ -375,6 +378,38 @@ def main():
         with urllib.request.urlopen(req, timeout=180) as r:
             asset = json.loads(r.read().decode("utf-8"))
         log("RELEASED", target_s, asset.get("browser_download_url"))
+
+        # Publish the small update manifest used by the patched updater.  A raw
+        # file avoids the unauthenticated GitHub REST API quota (60/hour per IP).
+        manifest = [{
+            "tag_name": f"v{target_s}",
+            "prerelease": False,
+            "draft": False,
+            "html_url": release["html_url"],
+            "assets": [{
+                "name": asset_name,
+                "browser_download_url": asset["browser_download_url"],
+            }],
+        }]
+        text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+        # Keep a copy in the build workspace for local verification.
+        (ROOT / "latest.json").write_text(text, encoding="utf-8")
+        contents_path = f"/repos/{REPO}/contents/latest.json"
+        sha = None
+        try:
+            existing = api("GET", contents_path + "?ref=main")
+            sha = existing.get("sha")
+        except Exception as exc:
+            log("latest.json does not exist yet:", str(exc)[:160])
+        payload = {
+            "message": f"Update update manifest for v{target_s}",
+            "content": base64.b64encode(text.encode("utf-8")).decode("ascii"),
+            "branch": "main",
+        }
+        if sha:
+            payload["sha"] = sha
+        api("PUT", contents_path, payload)
+        log("latest.json updated")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

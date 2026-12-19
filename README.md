@@ -39,6 +39,10 @@
   保证 NPI 自带的 `System.Version` 比较能识别；这不是上游的新版本号。
 - 上游没变化时脚本直接退出；如需强制重新生成中文包，在 Actions 页面手动运行
   workflow 并把 `force` 设为 true。
+- 从 `v3.0.2.5` 起，程序内更新检查读取仓库根的 `latest.json` 原始文件，不再调用
+  `api.github.com` 的 Release 接口。这样不会碰到 GitHub 未登录 API 的
+  **60 次/小时/IP** 限额，也就不会因此显示 `Unavailable / 无法读取发布信息`。
+  工作流在发布新 Release 后会更新这个清单。
 
 ## 汉化范围
 
@@ -60,6 +64,7 @@
 | `translations/*.json` | 界面、消息、常用设置名的翻译表 |
 | `scripts/build_release.py` | 下载上游标签源码、套翻译、编译、发布 |
 | `.github/workflows/build-release.yml` | 自动/手动触发构建 |
+| `latest.json` | 由工作流维护的中文版更新清单（更新检查读取它） |
 
 ## 说明
 
